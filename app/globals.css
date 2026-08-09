@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: #07111f;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', sans-serif;
+  background: #05060d;
   color: #f5f7fb;
 }
 
@@ -12,66 +12,865 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(135deg, #07111f 0%, #12253f 100%);
+  background: #05060d;
+  overflow-x: hidden;
 }
 
+/* ---------- 动态彩色光斑背景（Liquid Glass 需要背后的色彩） ---------- */
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  filter: blur(90px) saturate(160%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.85;
+  will-change: transform;
+}
+
+.orb-1 {
+  width: 52vmax;
+  height: 52vmax;
+  left: -12vmax;
+  top: -14vmax;
+  background: radial-gradient(circle at 35% 35%, #4f7cff, #7a3ff2 60%, transparent 72%);
+  animation: drift-1 26s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 46vmax;
+  height: 46vmax;
+  right: -10vmax;
+  top: 10vh;
+  background: radial-gradient(circle at 60% 40%, #22d3ee, #0ea5e9 55%, transparent 70%);
+  animation: drift-2 32s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: 44vmax;
+  height: 44vmax;
+  left: 22vw;
+  bottom: -18vmax;
+  background: radial-gradient(circle at 50% 50%, #f472b6, #a855f7 58%, transparent 72%);
+  animation: drift-3 38s ease-in-out infinite alternate;
+}
+
+.orb-4 {
+  width: 30vmax;
+  height: 30vmax;
+  right: 12vw;
+  bottom: 8vh;
+  background: radial-gradient(circle at 45% 45%, #fbbf24, #fb7185 55%, transparent 70%);
+  opacity: 0.6;
+  animation: drift-1 30s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift-1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(9vw, 7vh, 0) scale(1.15); }
+}
+
+@keyframes drift-2 {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-8vw, 9vh, 0) scale(0.95); }
+}
+
+@keyframes drift-3 {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to { transform: translate3d(10vw, -8vh, 0) scale(1.12); }
+}
+
+/* ---------- 布局 ---------- */
 .page-shell {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 2rem;
 }
 
+/* ---------- Liquid Glass 卡片 ---------- */
 .hero-card {
+  position: relative;
   max-width: 720px;
   width: 100%;
-  padding: 2.5rem;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(14px);
+  padding: 2.75rem 3rem;
+  border-radius: 32px;
+  isolation: isolate;
+  overflow: hidden;
+
+  /* 玻璃基底：透明 + 提亮 + 饱和 */
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+
+  /* 边缘折射光 + 内部层次 + 投影 */
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 1px 0 1px rgba(255, 255, 255, 0.12),
+    inset -1px 0 1px rgba(255, 255, 255, 0.12),
+    0 24px 70px rgba(2, 6, 20, 0.55),
+    0 4px 18px rgba(2, 6, 20, 0.35);
 }
 
+/* 顶部镜面高光带 */
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 42%;
+  border-radius: 32px 32px 50% 50% / 32px 32px 24px 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 斜向流光 */
+.hero-card::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -80%;
+  width: 60%;
+  height: 220%;
+  transform: rotate(20deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  pointer-events: none;
+  animation: sheen 9s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  0%, 55% { left: -80%; }
+  85%, 100% { left: 140%; }
+}
+
+/* ---------- 文字 ---------- */
 .eyebrow {
   text-transform: uppercase;
-  letter-spacing: 0.24em;
-  font-size: 0.8rem;
-  color: #7dd3fc;
-  margin-bottom: 0.75rem;
+  letter-spacing: 0.26em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0 0 0.9rem;
+  background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f9a8d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0 0 1rem;
+  text-shadow: 0 2px 24px rgba(120, 160, 255, 0.25);
 }
 
 .description {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: #d6e1f2;
+  font-size: 1.06rem;
+  line-height: 1.75;
+  color: rgba(230, 238, 252, 0.82);
+  margin: 0;
 }
 
+/* ---------- 玻璃按钮 ---------- */
 .actions {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 .primary-link,
 .secondary-link {
+  position: relative;
+  overflow: hidden;
   text-decoration: none;
-  padding: 0.8rem 1.1rem;
+  padding: 0.85rem 1.4rem;
   border-radius: 999px;
   font-weight: 600;
+  font-size: 0.95rem;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s ease;
 }
 
 .primary-link {
-  background: #38bdf8;
-  color: #062232;
+  color: #ffffff;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 6px rgba(30, 20, 90, 0.35),
+    0 10px 28px rgba(99, 102, 241, 0.45);
+}
+
+.primary-link:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 6px rgba(30, 20, 90, 0.35),
+    0 16px 36px rgba(99, 102, 241, 0.55);
 }
 
 .secondary-link {
-  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #f5f7fb;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 8px 22px rgba(2, 6, 20, 0.35);
+}
+
+.secondary-link:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.primary-link:active,
+.secondary-link:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.1s;
+}
+
+/* ==================================================================
+   DOCS SUB-SITE (Liquid Glass sidebar + topbar, clean prose body)
+   ================================================================== */
+
+/* -------- Glass panel (lighter than hero-card, reusable) -------- */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 16px 48px rgba(2, 6, 20, 0.45);
+}
+
+/* -------- Topbar -------- */
+.docs-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  height: 56px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 24px rgba(2, 6, 20, 0.3);
+}
+
+.docs-topbar-brand {
+  font-weight: 650;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: #f5f7fb;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.docs-topbar-brand:hover {
+  opacity: 0.8;
+}
+
+.docs-topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(230, 238, 252, 0.72);
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.docs-topbar-back:hover {
+  color: #f5f7fb;
+  transform: translateX(-3px);
+}
+
+/* -------- Docs layout grid -------- */
+.docs-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  padding-top: 56px;
+}
+
+/* -------- Sidebar -------- */
+.docs-sidebar {
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 1.5rem 0 2rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.docs-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0 1rem;
+}
+
+.docs-sidebar-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.docs-sidebar-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: rgba(230, 238, 252, 0.38);
+  margin: 0 0 0.5rem 0.6rem;
+}
+
+.docs-sidebar-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.docs-sidebar-link {
+  display: block;
+  padding: 0.44rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: rgba(230, 238, 252, 0.72);
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.docs-sidebar-link:hover {
+  color: #f5f7fb;
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateX(3px);
+}
+
+.docs-sidebar-link--active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(139, 92, 246, 0.28));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.docs-sidebar-link--active:hover {
+  transform: none;
+}
+
+/* -------- Main content area -------- */
+.docs-main {
+  padding: 2.5rem 3rem 4rem;
+  max-width: 820px;
+  width: 100%;
+}
+
+/* ==================================================================
+   /docs 导读首页
+   ================================================================== */
+
+.docs-index-hero {
+  margin-bottom: 3rem;
+}
+
+.docs-index-title {
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.75rem;
+  text-shadow: 0 2px 24px rgba(120, 160, 255, 0.2);
+}
+
+.docs-index-desc {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: rgba(230, 238, 252, 0.72);
+  margin: 0;
+  max-width: 560px;
+}
+
+.docs-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.docs-card-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(230, 238, 252, 0.4);
+  margin: 0 0 0.75rem;
+}
+
+.docs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.docs-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: 18px;
+  text-decoration: none;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.035) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04),
+    0 12px 36px rgba(2, 6, 20, 0.35);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.4s ease;
+}
+
+.docs-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 48%;
+  border-radius: 18px 18px 50% 50% / 18px 18px 16px 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.02) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.docs-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 20px 48px rgba(99, 102, 241, 0.2),
+    0 12px 36px rgba(2, 6, 20, 0.45);
+}
+
+.docs-card:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.1s;
+}
+
+.docs-card-title {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 0;
+  color: #f5f7fb;
+  letter-spacing: -0.01em;
+}
+
+.docs-card-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(230, 238, 252, 0.6);
+  margin: 0;
+}
+
+.docs-card-arrow {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: rgba(230, 238, 252, 0.28);
+  transition: color 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.docs-card:hover .docs-card-arrow {
+  color: rgba(230, 238, 252, 0.6);
+  transform: translateX(4px);
+}
+
+/* ==================================================================
+   /docs/[slug] 文档页
+   ================================================================== */
+
+.doc-page {
+  position: relative;
+}
+
+.doc-header {
+  margin-bottom: 2.5rem;
+}
+
+.doc-title {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.5rem;
+  text-shadow: 0 2px 20px rgba(120, 160, 255, 0.18);
+}
+
+.doc-description {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: rgba(230, 238, 252, 0.65);
+  margin: 0;
+}
+
+/* -------- Table of Contents (glass, right-floating on wide) -------- */
+.doc-toc {
+  float: right;
+  width: 200px;
+  margin-left: 2rem;
+  margin-bottom: 1.5rem;
+  position: sticky;
+  top: 80px;
+  padding: 1rem 1rem;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.18),
+    0 8px 28px rgba(2, 6, 20, 0.3);
+}
+
+.doc-toc-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(230, 238, 252, 0.4);
+  margin: 0 0 0.6rem;
+}
+
+.doc-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doc-toc-item a {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgba(230, 238, 252, 0.6);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.doc-toc-item a:hover {
+  color: #c4b5fd;
+}
+
+.doc-toc-item--h3 a {
+  padding-left: 0.75rem;
+  font-size: 0.76rem;
+  color: rgba(230, 238, 252, 0.45);
+}
+
+/* ==================================================================
+   DOC CONTENT (No glass — clean, high-readability prose)
+   ================================================================== */
+
+/* Apple-style typography: headings get progressively tighter tracking.
+   Body keeps comfortable leading; code blocks are dark semi-glass containers. */
+
+.doc-content {
+  color: rgba(230, 238, 252, 0.88);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.doc-content > *:first-child {
+  margin-top: 0;
+}
+
+.doc-content h2 {
+  font-size: 1.4rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 2.5rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f5f7fb;
+}
+
+.doc-content h3 {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  margin: 1.75rem 0 0.5rem;
+  color: rgba(230, 238, 252, 0.92);
+}
+
+.doc-content p {
+  margin: 0 0 1rem;
+}
+
+.doc-content strong {
+  font-weight: 650;
+  color: #f5f7fb;
+}
+
+.doc-content a {
+  color: #7dd3fc;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.3);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.doc-content a:hover {
+  color: #c4b5fd;
+  border-color: rgba(196, 181, 253, 0.5);
+}
+
+.doc-content code {
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.18em 0.4em;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f9a8d4;
+}
+
+.doc-content pre {
+  position: relative;
+  margin: 1rem 0 1.5rem;
+  padding: 1.1rem 1.3rem;
+  border-radius: 12px;
+  background: rgba(10, 12, 24, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.doc-content pre code {
+  padding: 0;
+  background: none;
+  color: rgba(230, 238, 252, 0.9);
+  font-size: inherit;
+}
+
+.doc-content ul,
+.doc-content ol {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.doc-content li {
+  margin-bottom: 0.35rem;
+}
+
+.doc-content blockquote {
+  margin: 1rem 0 1.25rem;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid rgba(139, 92, 246, 0.5);
+  background: rgba(139, 92, 246, 0.06);
+  border-radius: 0 8px 8px 0;
+  color: rgba(230, 238, 252, 0.65);
+}
+
+.doc-content blockquote p {
+  margin: 0;
+}
+
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.9rem;
+}
+
+.doc-content th {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  font-weight: 650;
+  color: #f5f7fb;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.doc-content td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(230, 238, 252, 0.75);
+}
+
+.doc-content hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  margin: 2rem 0;
+}
+
+.doc-content img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+/* ==================================================================
+   Responsive
+   ================================================================== */
+
+@media (max-width: 860px) {
+  .docs-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .docs-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .docs-sidebar-nav {
+    flex-direction: row;
+    gap: 0;
+    padding: 0.6rem 1rem;
+  }
+
+  .docs-sidebar-group {
+    flex-shrink: 0;
+  }
+
+  .docs-sidebar-section-title {
+    display: none;
+  }
+
+  .docs-sidebar-links {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .docs-sidebar-link {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .docs-main {
+    padding: 1.5rem 1.2rem 3rem;
+    max-width: 100%;
+  }
+
+  .doc-toc {
+    float: none;
+    width: 100%;
+    margin-left: 0;
+    position: static;
+    margin-bottom: 2rem;
+  }
+}
+
+/* ==================================================================
+   Reduced motion
+   ================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .hero-card::after {
+    animation: none;
+  }
+
+  .primary-link,
+  .secondary-link {
+    transition: none;
+  }
+
+  .docs-sidebar-link {
+    transition: none;
+  }
+
+  .docs-card {
+    transition: none;
+  }
+
+  .docs-card:hover {
+    transform: none;
+  }
+
+  .docs-card:hover .docs-card-arrow {
+    transform: none;
+  }
+
+  .docs-topbar-back {
+    transition: none;
+  }
+
+  .docs-topbar-back:hover {
+    transform: none;
+  }
 }
