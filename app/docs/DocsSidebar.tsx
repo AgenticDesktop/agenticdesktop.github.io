@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { DocMeta } from '../../lib/docs';
 
@@ -22,18 +21,18 @@ export default function DocsSidebar({ docs, groups }: DocsSidebarProps) {
             )}
             <ul className="docs-sidebar-links">
               {group.items.map((doc) => {
-                const href = `/docs/${doc.slug}`;
+                const href = `/docs/${doc.slug}/`;
                 const isActive =
-                  pathname === href ||
-                  (href === '/docs/introduction' && pathname === '/docs');
+                  pathname === `/docs/${doc.slug}` ||
+                  (doc.slug === 'introduction' && pathname === '/docs');
                 return (
                   <li key={doc.slug}>
-                    <Link
+                    <a
                       href={href}
                       className={`docs-sidebar-link${isActive ? ' docs-sidebar-link--active' : ''}`}
                     >
                       {doc.title}
-                    </Link>
+                    </a>
                   </li>
                 );
               })}

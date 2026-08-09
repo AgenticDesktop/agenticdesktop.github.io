@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { getGroupedDocs } from '../../lib/docs';
 
 export default function DocsIndexPage() {
@@ -22,7 +21,7 @@ export default function DocsIndexPage() {
             )}
             <div className="docs-card-grid">
               {group.items.map((doc) => (
-                <Link key={doc.slug} href={`/docs/${doc.slug}`} className="docs-card">
+                <a key={doc.slug} href={`/docs/${doc.slug}/`} className="docs-card">
                   <h3 className="docs-card-title">{doc.title}</h3>
                   {doc.description && (
                     <p className="docs-card-desc">{doc.description}</p>
@@ -32,7 +31,7 @@ export default function DocsIndexPage() {
                       <path d="M6 3l5 5-5 5" />
                     </svg>
                   </span>
-                </Link>
+                </a>
               ))}
             </div>
           </div>
